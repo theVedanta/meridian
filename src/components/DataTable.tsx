@@ -4,19 +4,32 @@ import { flexRender, type Table as ReactTable } from '@tanstack/react-table'
 interface DataTableProps {
   table: ReactTable<Record<string, any>>
   visibleColumnsCount: number
+  isMobile?: boolean
+  isTablet?: boolean
 }
 
-export function DataTable({ table, visibleColumnsCount }: DataTableProps) {
+export function DataTable({
+  table,
+  visibleColumnsCount,
+  isMobile = false,
+  isTablet = false,
+}: DataTableProps) {
+
   return (
     <ScrollArea
       type="auto"
       offsetScrollbars
       style={{
-        maxHeight: 'calc(100vh - 265px)',
-        minHeight: 300,
-        borderRadius: 4,
+        maxHeight: isMobile
+          ? 'calc(100vh - 400px)'
+          : isTablet
+            ? 'calc(100vh - 350px)'
+            : 'calc(100vh - 265px)',
+        minHeight: isMobile ? 200 : 300,
+        borderRadius: 8,
         background: 'white',
         overflow: 'auto',
+        border: '1px solid rgba(0, 0, 0, 0.06)',
       }}
       scrollbarSize={10}
       scrollHideDelay={300}
@@ -28,7 +41,9 @@ export function DataTable({ table, visibleColumnsCount }: DataTableProps) {
         offsetScrollbars
         scrollHideDelay={300}
         style={{
-          minWidth: Math.max(960, visibleColumnsCount * 160),
+          minWidth: isMobile
+            ? '100%'
+            : Math.max(960, visibleColumnsCount * 160),
           width: '100%',
           overflowX: 'auto',
         }}
@@ -39,13 +54,13 @@ export function DataTable({ table, visibleColumnsCount }: DataTableProps) {
           striped
           highlightOnHover
           withColumnBorders
-          verticalSpacing="sm"
-          horizontalSpacing="sm"
+          verticalSpacing={isMobile ? 'xs' : 'sm'}
+          horizontalSpacing={isMobile ? 'xs' : 'sm'}
           style={{
             borderCollapse: 'separate',
             tableLayout: 'auto',
             minWidth:
-              visibleColumnsCount < 8
+              visibleColumnsCount < 8 || isMobile
                 ? undefined
                 : visibleColumnsCount * 140,
             maxWidth: 2600,
@@ -59,28 +74,26 @@ export function DataTable({ table, visibleColumnsCount }: DataTableProps) {
               position: 'sticky',
             },
             th: {
-              padding: '8px 10px',
+              padding: isMobile ? '6px 8px' : '8px 10px',
               borderBottom: '1px solid rgba(0, 0, 0, 0.06)',
               backgroundColor: 'rgba(250,250,250,0.95)',
               overflow: 'hidden',
               whiteSpace: 'nowrap',
               position: 'sticky',
               top: 0,
-              fontSize: 12,
-              maxWidth: 300,
+              fontSize: isMobile ? 11 : 12,
+              maxWidth: isMobile ? 150 : isTablet ? 200 : 300,
+              fontWeight: 600,
             },
             td: {
-              padding: '7px 10px',
+              padding: isMobile ? '6px 8px' : '7px 10px',
               borderBottom: '1px solid rgba(0, 0, 0, 0.04)',
-              fontSize: 12,
-              maxWidth: 300,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
+              fontSize: isMobile ? 11 : 12,
+              maxWidth: isMobile ? 150 : isTablet ? 200 : 300,
             },
             tr: {
               '&:hover': {
-                backgroundColor: 'rgba(0, 0, 0, 0.01)',
+                backgroundColor: 'rgba(0, 0, 0, 0.015)',
               },
             },
           }}

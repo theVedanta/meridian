@@ -9,7 +9,8 @@ import { useAction, useMutation } from 'convex/react'
 import { api } from '@/convex/_generated/api'
 import { useReactTable, getCoreRowModel } from '@tanstack/react-table'
 import { useMemo, useState } from 'react'
-import { Text, Group, Box, Divider } from '@mantine/core'
+import { Text, Group, Box, Divider, useMantineTheme } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { QueryEditor } from '~/components/QueryEditor'
 import type { Insight } from '~/components/InsightsPanel'
 import { useDidUpdate } from '@mantine/hooks'
@@ -96,8 +97,18 @@ function RouteComponent() {
     'agent' | 'insights' | 'history'
   >('agent')
 
+  // Sidebar state for mobile/tablet (desktop sidebar is always visible)
+  const [sidebarOpened, setSidebarOpened] = useState(false)
+
   const [name] = useState(() => 'User ' + Math.floor(Math.random() * 10000))
   const presenceState = usePresence(api.presence, 'my-chat-room', name)
+
+  // Responsive breakpoints
+  const theme = useMantineTheme()
+  const isMobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`)
+  const isTablet = useMediaQuery(
+    `(min-width: ${theme.breakpoints.sm}) and (max-width: ${theme.breakpoints.md})`,
+  )
 
   const askGemini = useAction(api.table_agent.askGemini)
   const generateInsights = useAction(api.insights.generateInsights)
@@ -405,6 +416,65 @@ function RouteComponent() {
     },
   })
 
+  // Calculate responsive padding
+  const getContentPadding = () => {
+    if (isMobile) {
+      return { padding: '12px', paddingBottom: '200px' }
+    }
+    if (isTablet) {
+      return {
+        padding: '16px',
+        paddingRight: sidebarOpened ? '420px' : '16px',
+        paddingBottom: '200px',
+        transition: 'padding 0.3s ease',
+      }
+    }
+    // Desktop - sidebar always visible
+    return {
+      padding: '24px',
+      paddingRight: '420px',
+      paddingBottom: '200px',
+    }
+  }
+
+  const getQueryEditorStyle = () => {
+    if (isMobile) {
+      return {
+        position: 'fixed' as const,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 150,
+        padding: '12px',
+        backgroundColor: 'rgba(255, 255, 255, 0.98)',
+        backdropFilter: 'blur(10px)',
+        borderTop: '1px solid rgba(0, 0, 0, 0.1)',
+        boxShadow: '0 -4px 12px rgba(0, 0, 0, 0.1)',
+      }
+    }
+    if (isTablet) {
+      return {
+        position: 'fixed' as const,
+        left: 0,
+        right: sidebarOpened ? '400px' : 0,
+        bottom: 0,
+        zIndex: 150,
+        padding: '16px 20px',
+        backgroundColor: 'transparent',
+      }
+    }
+    // Desktop
+    return {
+      position: 'fixed' as const,
+      left: 0,
+      right: '400px',
+      bottom: 0,
+      zIndex: 150,
+      padding: '16px 24px',
+      backgroundColor: 'transparent',
+    }
+  }
+
   return (
     <>
       <Box
@@ -413,28 +483,25 @@ function RouteComponent() {
           minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column',
-          // background: '#f8f9fa',
         }}
       >
         {/* Main Content Area */}
         <Box
           style={{
             flex: 1,
-            padding: '24px',
-            paddingRight: '420px', // Space for sidebar
-            paddingBottom: '180px', // Space for bottom query editor
-            transition: 'padding 0.2s ease',
+            ...getContentPadding(),
+            transition: 'padding 0.3s ease',
           }}
         >
           <Box
-            p="xl"
+            p={isMobile ? 'md' : isTablet ? 'lg' : 'xl'}
             style={{
               height: '100%',
-              borderRadius: '2px',
+              borderRadius: '8px',
               overflow: 'hidden',
             }}
           >
-            <FacePile presenceState={presenceState ?? []} />
+            {!isMobile && <FacePile presenceState={presenceState ?? []} />}
             <TableHeader
               tableName={table}
               columnCount={data.columns.length}
@@ -442,22 +509,31 @@ function RouteComponent() {
               columns={columns}
               columnVisibility={columnVisibility}
               onVisibilityChange={setColumnVisibility}
+              onSidebarToggle={() => setSidebarOpened(true)}
+              isMobile={isMobile}
+              isTablet={isTablet}
             />
-            <Divider mb="xl" style={{ borderColor: 'rgba(0, 0, 0, 0.06)' }} />
+            <Divider
+              mb={isMobile ? 'md' : isTablet ? 'lg' : 'xl'}
+              mt={isMobile ? 'sm' : 'md'}
+              style={{ borderColor: 'rgba(0, 0, 0, 0.08)' }}
+            />
             <DataTable
               table={reactTable}
               visibleColumnsCount={visibleColumns.length}
+              isMobile={isMobile}
+              isTablet={isTablet}
             />
             <StatisticalFindingsPanel findings={statisticalFindings} />
             <Group
               justify="space-between"
               align="center"
-              mt="lg"
+              mt={isMobile ? 'md' : 'lg'}
               pt="md"
-              style={{ borderTop: '1px solid rgba(0, 0, 0, 0.06)' }}
-              wrap="nowrap"
+              style={{ borderTop: '1px solid rgba(0, 0, 0, 0.08)' }}
+              wrap="wrap"
             >
-              <Group>
+              <Group gap={isMobile ? 'xs' : 'sm'}>
                 <Text
                   size="xs"
                   c="gray.6"
@@ -467,16 +543,18 @@ function RouteComponent() {
                   {data.rows.length.toLocaleString()} row
                   {data.rows.length === 1 ? '' : 's'}
                 </Text>
-                <Text
-                  size="xs"
-                  c="gray.5"
-                  style={{
-                    fontFamily:
-                      'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
-                  }}
-                >
-                  {visibleColumns.length} × {data.rows.length}
-                </Text>
+                {!isMobile && (
+                  <Text
+                    size="xs"
+                    c="gray.5"
+                    style={{
+                      fontFamily:
+                        'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
+                    }}
+                  >
+                    {visibleColumns.length} × {data.rows.length}
+                  </Text>
+                )}
               </Group>
               <PaginationControls
                 totalRows={data.rows.length}
@@ -516,21 +594,20 @@ function RouteComponent() {
           onDismissInsights={handleDismissInsights}
           insightsError={insightsError}
           hasData={data && data.rows.length > 0}
+          sidebarOpened={sidebarOpened}
+          onSidebarToggle={setSidebarOpened}
+          isMobile={isMobile}
+          isTablet={isTablet}
         />
 
         {/* Query Editor - Fixed at Bottom */}
-        <Box
-          style={{
-            position: 'fixed',
-            left: 0,
-            right: 400, // Space for sidebar
-            bottom: 0,
-            zIndex: 150,
-            padding: '16px 24px',
-            backgroundColor: 'transparent',
-          }}
-        >
-          <Box style={{ maxWidth: 1400, margin: '0 auto' }}>
+        <Box style={getQueryEditorStyle()}>
+          <Box
+            style={{
+              maxWidth: isMobile ? '100%' : 1400,
+              margin: '0 auto',
+            }}
+          >
             <QueryEditor
               query={query}
               onQueryChange={setQuery}
