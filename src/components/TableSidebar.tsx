@@ -1,5 +1,13 @@
-import { Box, SegmentedControl, Group, Text, Badge } from '@mantine/core'
-import { IconBrain, IconSparkles, IconHistory } from '@tabler/icons-react'
+import {
+  Box,
+  SegmentedControl,
+  Group,
+  Text,
+  Badge,
+  Drawer,
+  ActionIcon,
+} from '@mantine/core'
+import { IconBrain, IconSparkles, IconHistory, IconX } from '@tabler/icons-react'
 import { AgentEditor } from './AgentEditor'
 import { InsightsPanel, type Insight } from './InsightsPanel'
 import { QueryTimeline } from './QueryTimeline'
@@ -36,6 +44,11 @@ interface TableSidebarProps {
   onDismissInsights: () => void
   insightsError: string | null
   hasData: boolean
+  // Responsive props
+  sidebarOpened: boolean
+  onSidebarToggle: (opened: boolean) => void
+  isMobile: boolean
+  isTablet: boolean
 }
 
 export function TableSidebar({
@@ -62,22 +75,21 @@ export function TableSidebar({
   onDismissInsights,
   insightsError,
   hasData,
+  sidebarOpened,
+  onSidebarToggle,
+  isMobile,
+  isTablet,
 }: TableSidebarProps) {
-  return (
+  const sidebarWidth = isMobile ? '100%' : isTablet ? '380px' : '400px'
+
+  const sidebarContent = (
     <Box
       style={{
-        position: 'fixed',
-        right: 15,
-        top: 10,
-        bottom: 0,
-        width: 400,
-        zIndex: 200,
-        padding: '16px',
-        backgroundColor: 'transparent',
         display: 'flex',
         flexDirection: 'column',
-        height: 'calc(100vh - 60px)',
+        height: isMobile ? '100%' : 'calc(100vh - 60px)',
         gap: '12px',
+        padding: isMobile ? '16px' : '0',
       }}
     >
       {/* Toggle Header */}
@@ -92,6 +104,22 @@ export function TableSidebar({
           boxShadow: '0 2px 8px rgba(0, 0, 0, 0.05)',
         }}
       >
+        <Group justify="space-between" align="center" mb={isMobile ? 'xs' : 0}>
+          {isMobile && (
+            <Text size="sm" fw={600}>
+              Tools
+            </Text>
+          )}
+          {isMobile && (
+            <ActionIcon
+              variant="subtle"
+              onClick={() => onSidebarToggle(false)}
+              size="sm"
+            >
+              <IconX size={18} />
+            </ActionIcon>
+          )}
+        </Group>
         <SegmentedControl
           value={activePanel}
           onChange={(value) =>
@@ -101,22 +129,26 @@ export function TableSidebar({
             {
               value: 'agent',
               label: (
-                <Group gap={6} style={{ justifyContent: 'center' }}>
-                  <IconSparkles size={16} />
-                  <Text size="xs" fw={500}>
-                    Agent
-                  </Text>
+                <Group gap={isMobile ? 4 : 6} style={{ justifyContent: 'center' }}>
+                  <IconSparkles size={isMobile ? 14 : 16} />
+                  {!isMobile && (
+                    <Text size="xs" fw={500}>
+                      Agent
+                    </Text>
+                  )}
                 </Group>
               ),
             },
             {
               value: 'insights',
               label: (
-                <Group gap={6} style={{ justifyContent: 'center' }}>
-                  <IconBrain size={16} />
-                  <Text size="xs" fw={500}>
-                    Insights
-                  </Text>
+                <Group gap={isMobile ? 4 : 6} style={{ justifyContent: 'center' }}>
+                  <IconBrain size={isMobile ? 14 : 16} />
+                  {!isMobile && (
+                    <Text size="xs" fw={500}>
+                      Insights
+                    </Text>
+                  )}
                   {insights.length > 0 && (
                     <Badge
                       size="xs"
@@ -133,17 +165,19 @@ export function TableSidebar({
             {
               value: 'history',
               label: (
-                <Group gap={6} style={{ justifyContent: 'center' }}>
-                  <IconHistory size={16} />
-                  <Text size="xs" fw={500}>
-                    History
-                  </Text>
+                <Group gap={isMobile ? 4 : 6} style={{ justifyContent: 'center' }}>
+                  <IconHistory size={isMobile ? 14 : 16} />
+                  {!isMobile && (
+                    <Text size="xs" fw={500}>
+                      History
+                    </Text>
+                  )}
                 </Group>
               ),
             },
           ]}
           fullWidth
-          size="sm"
+          size={isMobile ? 'xs' : 'sm'}
         />
       </Box>
 
@@ -196,6 +230,53 @@ export function TableSidebar({
           </Box>
         )}
       </Box>
+    </Box>
+  )
+
+  if (isMobile) {
+    return (
+      <Drawer
+        opened={sidebarOpened}
+        onClose={() => onSidebarToggle(false)}
+        position="right"
+        size="100%"
+        padding={0}
+        zIndex={300}
+        styles={{
+          body: {
+            padding: 0,
+            height: '100%',
+          },
+          content: {
+            height: '100%',
+          },
+        }}
+      >
+        {sidebarContent}
+      </Drawer>
+    )
+  }
+
+  // Desktop: always visible, Tablet: toggleable, Mobile: drawer
+  return (
+    <Box
+      style={{
+        position: 'fixed',
+        right: isTablet ? (sidebarOpened ? 0 : '-400px') : 15,
+        top: 10,
+        bottom: 0,
+        width: sidebarWidth,
+        zIndex: 200,
+        padding: '16px',
+        backgroundColor: 'transparent',
+        display: 'flex',
+        flexDirection: 'column',
+        transition: isTablet ? 'right 0.3s ease' : 'none',
+        opacity: isTablet && !sidebarOpened ? 0 : 1,
+        pointerEvents: isTablet && !sidebarOpened ? 'none' : 'auto',
+      }}
+    >
+      {sidebarContent}
     </Box>
   )
 }
