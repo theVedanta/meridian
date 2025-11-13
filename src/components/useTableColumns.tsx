@@ -82,7 +82,9 @@ export function useTableColumns(
             !isNaN(Number(value)) &&
             value !== '' &&
             !isNaN(parseFloat(stringValue))
-          return (
+          const shouldShowTooltip = stringValue.length > 60
+          
+          const textContent = (
             <Text
               size="xs"
               c={isNumeric ? 'gray.8' : 'gray.9'}
@@ -96,13 +98,28 @@ export function useTableColumns(
                 maxWidth: 260,
                 lineHeight: 1.5,
               }}
-              title={stringValue.length > 60 ? stringValue : undefined}
             >
-              {stringValue.length > 60
+              {shouldShowTooltip
                 ? stringValue.slice(0, 60) + '…'
                 : stringValue}
             </Text>
           )
+
+          if (shouldShowTooltip) {
+            return (
+              <Tooltip
+                label={stringValue}
+                withArrow
+                multiline
+                maw={400}
+                openDelay={500}
+              >
+                {textContent}
+              </Tooltip>
+            )
+          }
+
+          return textContent
         },
         enableHiding: true,
       })),
