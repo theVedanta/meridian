@@ -12,7 +12,10 @@ import { join } from 'path'
 let duckDBInstance: DuckDBInstance | null = null
 // let duckDBInstance: null = null
 
+process.env.HOME = '/tmp'
+
 export const getDuckDB = createServerOnlyFn(async () => {
+  process.env.HOME = '/tmp'
   if (!duckDBInstance) {
     duckDBInstance = await DuckDBInstance.create(
       `md:my_db?token=${process.env.MD_ACCESS_TOKEN}`,
