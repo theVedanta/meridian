@@ -1,9 +1,11 @@
-import { mutation, query, action, internalMutation } from './_generated/server'
+import { mutation, query, internalMutation } from './_generated/server'
 import { v } from 'convex/values'
 import { checkAuth } from './authFns'
 import { type Id } from './_generated/dataModel'
-import { getAuthUserId } from '@convex-dev/auth/server'
 import { internal } from './_generated/api'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const scheduledInternal = (internal as any).scheduledQueries
 
 export const createScheduledQuery = mutation({
   args: {
@@ -39,7 +41,7 @@ export const createScheduledQuery = mutation({
     // Schedule the first execution
     const scheduledId = await ctx.scheduler.runAfter(
       args.intervalMs,
-      internal.scheduledQueries.executeScheduledQuery,
+      scheduledInternal.executeScheduledQuery,
       { scheduledQueryId: id },
     )
 
@@ -91,7 +93,7 @@ export const toggleScheduledQuery = mutation({
       // Re-schedule
       const scheduledId = await ctx.scheduler.runAfter(
         sq.intervalMs,
-        internal.scheduledQueries.executeScheduledQuery,
+        scheduledInternal.executeScheduledQuery,
         { scheduledQueryId: args.id },
       )
       await ctx.db.patch(args.id, {
@@ -155,7 +157,7 @@ export const executeScheduledQuery = internalMutation({
     // Schedule the next execution
     const scheduledId = await ctx.scheduler.runAfter(
       sq.intervalMs,
-      internal.scheduledQueries.executeScheduledQuery,
+      scheduledInternal.executeScheduledQuery,
       { scheduledQueryId: args.scheduledQueryId },
     )
 

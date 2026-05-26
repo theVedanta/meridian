@@ -30,6 +30,9 @@ import {
 } from '~/utils/duckdb'
 import type { Id } from '@/convex/_generated/dataModel'
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const branchesApi = (api as any).branches
+
 interface BranchManagerProps {
   tableName: string
   currentBranch: string | null
@@ -51,12 +54,12 @@ export function BranchManager({
   const [isDeleting, setIsDeleting] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const branches = useQuery(api.branches.listBranches, {
+  const branches = useQuery(branchesApi.listBranches, {
     sourceTable: tableName,
   })
-  const createBranchMutation = useMutation(api.branches.createBranch)
-  const markMerged = useMutation(api.branches.markBranchMerged)
-  const deleteBranchMutation = useMutation(api.branches.deleteBranch)
+  const createBranchMutation = useMutation(branchesApi.createBranch)
+  const markMerged = useMutation(branchesApi.markBranchMerged)
+  const deleteBranchMutation = useMutation(branchesApi.deleteBranch)
 
   const handleCreateBranch = async () => {
     if (!branchName.trim()) return
@@ -194,7 +197,7 @@ export function BranchManager({
         {/* Branch list */}
         <ScrollArea.Autosize mah={200}>
           <Stack gap="xs">
-            {(branches ?? []).map((branch) => (
+            {(branches ?? []).map((branch: any) => (
               <Paper
                 key={branch._id}
                 p="xs"

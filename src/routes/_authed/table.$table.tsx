@@ -55,7 +55,6 @@ function RouteComponent() {
   const tableQuery = useSuspenseQuery(tableQueryOptions(table))
   const data = tableQuery.data
 
-  const activeTable = currentBranch ?? table
   const [query, setQuery] = useState(`SELECT * FROM ${table}`)
   const [isExecuting, setIsExecuting] = useState(false)
   const [error, setError] = useState<string | null>(null)

@@ -25,6 +25,9 @@ import {
 import { useQuery, useMutation } from 'convex/react'
 import { api } from '@/convex/_generated/api'
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const scheduledApi = (api as any).scheduledQueries
+
 interface ScheduledQueriesProps {
   tableName: string
 }
@@ -66,12 +69,12 @@ export function ScheduledQueries({ tableName }: ScheduledQueriesProps) {
   const [error, setError] = useState<string | null>(null)
 
   const scheduledQueries = useQuery(
-    api.scheduledQueries.listScheduledQueries,
+    scheduledApi.listScheduledQueries,
     { tableName },
   )
-  const createMutation = useMutation(api.scheduledQueries.createScheduledQuery)
-  const toggleMutation = useMutation(api.scheduledQueries.toggleScheduledQuery)
-  const deleteMutation = useMutation(api.scheduledQueries.deleteScheduledQuery)
+  const createMutation = useMutation(scheduledApi.createScheduledQuery)
+  const toggleMutation = useMutation(scheduledApi.toggleScheduledQuery)
+  const deleteMutation = useMutation(scheduledApi.deleteScheduledQuery)
 
   const handleCreate = async () => {
     if (!name.trim() || !queryText.trim()) return
@@ -130,7 +133,7 @@ export function ScheduledQueries({ tableName }: ScheduledQueriesProps) {
 
       <ScrollArea.Autosize mah={300}>
         <Stack gap="xs">
-          {(scheduledQueries ?? []).map((sq) => (
+          {(scheduledQueries ?? []).map((sq: any) => (
             <Paper key={sq._id} p="xs" withBorder>
               <Group justify="space-between" wrap="nowrap">
                 <Box style={{ flex: 1, minWidth: 0 }}>

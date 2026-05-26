@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from 'convex/react'
 import { api } from '@/convex/_generated/api'
+
 import {
   Box,
   Container,
@@ -29,13 +30,16 @@ import {
 } from '@mantine/charts'
 import '@mantine/charts/styles.css'
 
-export const Route = createFileRoute('/report/$token')({
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const reportsApi = (api as any).reports
+
+export const Route = createFileRoute('/report/$token' as any)({
   component: ReportView,
 })
 
 function ReportView() {
-  const { token } = Route.useParams()
-  const report = useQuery(api.reports.getReportByToken, { shareToken: token })
+  const { token } = Route.useParams() as { token: string }
+  const report = useQuery(reportsApi.getReportByToken, { shareToken: token })
 
   if (report === undefined) {
     return (

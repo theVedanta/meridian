@@ -21,7 +21,6 @@ import {
   IconShare,
   IconTrash,
   IconPlus,
-  IconCopy,
   IconCheck,
   IconLink,
   IconEye,
@@ -29,8 +28,12 @@ import {
 } from '@tabler/icons-react'
 import { useQuery, useMutation } from 'convex/react'
 import { api } from '@/convex/_generated/api'
+
 import type { ChartItem } from './ChartCanvas'
 import type { Insight } from './InsightsPanel'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const reportsApi = (api as any).reports
 
 interface ExportReportProps {
   tableName: string
@@ -64,10 +67,10 @@ export function ExportReport({
   const [isCreating, setIsCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const reports = useQuery(api.reports.listReports, { tableName })
-  const createReport = useMutation(api.reports.createReport)
-  const toggleVisibility = useMutation(api.reports.toggleReportVisibility)
-  const deleteReport = useMutation(api.reports.deleteReport)
+  const reports = useQuery(reportsApi.listReports, { tableName })
+  const createReport = useMutation(reportsApi.createReport)
+  const toggleVisibility = useMutation(reportsApi.toggleReportVisibility)
+  const deleteReport = useMutation(reportsApi.deleteReport)
 
   const handleCreateReport = async () => {
     if (!title.trim()) return
@@ -156,7 +159,7 @@ export function ExportReport({
 
       <ScrollArea.Autosize mah={250}>
         <Stack gap="xs">
-          {(reports ?? []).map((report) => (
+          {(reports ?? []).map((report: any) => (
             <Paper key={report._id} p="xs" withBorder>
               <Group justify="space-between" wrap="nowrap">
                 <Box style={{ flex: 1, minWidth: 0 }}>
