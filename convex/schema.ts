@@ -100,6 +100,51 @@ export default defineSchema({
     ),
     createdAt: v.number(),
   }).index('by_thread', ['threadId']),
+  reports: defineTable({
+    title: v.string(),
+    tableName: v.string(),
+    userId: v.string(),
+    userName: v.optional(v.string()),
+    shareToken: v.string(),
+    isPublic: v.boolean(),
+    description: v.optional(v.string()),
+    charts: v.optional(
+      v.array(
+        v.object({
+          title: v.string(),
+          type: v.string(),
+          query: v.optional(v.string()),
+          config: v.any(),
+        }),
+      ),
+    ),
+    insights: v.optional(
+      v.array(
+        v.object({
+          title: v.string(),
+          description: v.string(),
+          type: v.string(),
+          severity: v.string(),
+        }),
+      ),
+    ),
+    queryHistory: v.optional(
+      v.array(
+        v.object({
+          query: v.string(),
+          executedAt: v.number(),
+          success: v.boolean(),
+        }),
+      ),
+    ),
+    statisticalFindings: v.optional(v.any()),
+    snapshotData: v.optional(v.any()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_userId', ['userId'])
+    .index('by_shareToken', ['shareToken'])
+    .index('by_tableName', ['tableName']),
   scheduledQueries: defineTable({
     name: v.string(),
     query: v.string(),

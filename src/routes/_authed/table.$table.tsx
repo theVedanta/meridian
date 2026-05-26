@@ -989,6 +989,8 @@ function RouteComponent() {
           onDismissInsights={handleDismissInsights}
           insightsError={insightsError}
           hasData={data && data.rows.length > 0}
+          charts={charts}
+          statisticalFindings={statisticalFindings}
         />
 
         {/* Query Editor - Fixed at Bottom */}

@@ -4,6 +4,8 @@ import { AgentEditor } from './AgentEditor'
 import { InsightsPanel, type Insight } from './InsightsPanel'
 import { QueryTimeline } from './QueryTimeline'
 import { ScheduledQueries } from './ScheduledQueries'
+import { ExportReport } from './ExportReport'
+import type { ChartItem } from './ChartCanvas'
 
 interface TableSidebarProps {
   activePanel: 'agent' | 'insights' | 'history'
@@ -56,6 +58,8 @@ interface TableSidebarProps {
   onDismissInsights: () => void
   insightsError: string | null
   hasData: boolean
+  charts?: ChartItem[]
+  statisticalFindings?: any[]
 }
 
 export function TableSidebar({
@@ -86,6 +90,8 @@ export function TableSidebar({
   onDismissInsights,
   insightsError,
   hasData,
+  charts = [],
+  statisticalFindings = [],
 }: TableSidebarProps) {
   return (
     <Box
@@ -198,15 +204,33 @@ export function TableSidebar({
             onModeChange={onAgentModeChange}
           />
         ) : activePanel === 'insights' ? (
-          <InsightsPanel
-            insights={insights}
-            isLoading={isGeneratingInsights}
-            onGenerate={onGenerateInsights}
-            onRefresh={onRefreshInsights}
-            onDismiss={onDismissInsights}
-            error={insightsError}
-            hasData={hasData}
-          />
+          <Box
+            style={{
+              height: '100%',
+              overflow: 'auto',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <InsightsPanel
+              insights={insights}
+              isLoading={isGeneratingInsights}
+              onGenerate={onGenerateInsights}
+              onRefresh={onRefreshInsights}
+              onDismiss={onDismissInsights}
+              error={insightsError}
+              hasData={hasData}
+            />
+            <Divider my="sm" />
+            <Box px="sm" pb="sm">
+              <ExportReport
+                tableName={tableName}
+                charts={charts}
+                insights={insights}
+                statisticalFindings={statisticalFindings}
+              />
+            </Box>
+          </Box>
         ) : (
           <Box
             style={{
