@@ -100,6 +100,25 @@ export default defineSchema({
     ),
     createdAt: v.number(),
   }).index('by_thread', ['threadId']),
+  branches: defineTable({
+    name: v.string(),
+    sourceTable: v.string(),
+    branchTable: v.string(),
+    userId: v.string(),
+    userName: v.optional(v.string()),
+    status: v.union(
+      v.literal('active'),
+      v.literal('merged'),
+      v.literal('deleted'),
+    ),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    mergedAt: v.optional(v.number()),
+    description: v.optional(v.string()),
+  })
+    .index('by_sourceTable', ['sourceTable'])
+    .index('by_userId', ['userId'])
+    .index('by_sourceTable_status', ['sourceTable', 'status']),
   notifications: defineTable({
     tableName: v.string(),
     userId: v.string(),

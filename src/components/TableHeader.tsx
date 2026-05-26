@@ -1,11 +1,14 @@
-import { Title, Group, Badge } from '@mantine/core'
+import { Title, Group, Badge, Popover, ActionIcon, Box } from '@mantine/core'
+import { IconGitBranch } from '@tabler/icons-react'
 import { ColumnsMenu } from './ColumnsMenu'
+import { BranchManager } from './BranchManager'
 import type { ColumnDef } from '@tanstack/react-table'
 import FacePile from '@convex-dev/presence/facepile'
 import { api } from '@/convex/_generated/api'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
 import usePresence from '@convex-dev/presence/react'
+import { useState } from 'react'
 
 interface TableHeaderProps {
   tableName: string
@@ -14,6 +17,9 @@ interface TableHeaderProps {
   columns: ColumnDef<Record<string, any>>[]
   columnVisibility: Record<string, boolean>
   onVisibilityChange: (visibility: Record<string, boolean>) => void
+  currentBranch?: string | null
+  onSwitchBranch?: (branchTable: string | null) => void
+  onBranchDataChanged?: () => void
 }
 
 export function TableHeader({
@@ -23,8 +29,12 @@ export function TableHeader({
   columns,
   columnVisibility,
   onVisibilityChange,
+  currentBranch,
+  onSwitchBranch,
+  onBranchDataChanged,
 }: TableHeaderProps) {
   const user = useSuspenseQuery(convexQuery(api.authFns.currentUser, {}))
+  const [branchPopoverOpen, setBranchPopoverOpen] = useState(false)
 
   // Use table-specific room ID for presence
   const roomId = `table:${tableName}`
@@ -69,6 +79,37 @@ export function TableHeader({
           columnVisibility={columnVisibility}
           onVisibilityChange={onVisibilityChange}
         />
+        {currentBranch && (
+          <Badge size="sm" color="orange" variant="light">
+            branch: {currentBranch.replace(`${tableName}__branch_`, '')}
+          </Badge>
+        )}
+        <Popover
+          opened={branchPopoverOpen}
+          onChange={setBranchPopoverOpen}
+          position="bottom-start"
+          width={360}
+        >
+          <Popover.Target>
+            <ActionIcon
+              variant="subtle"
+              size="sm"
+              onClick={() => setBranchPopoverOpen((o) => !o)}
+            >
+              <IconGitBranch size={16} />
+            </ActionIcon>
+          </Popover.Target>
+          <Popover.Dropdown>
+            <Box p="xs">
+              <BranchManager
+                tableName={tableName}
+                currentBranch={currentBranch ?? null}
+                onSwitchBranch={onSwitchBranch ?? (() => {})}
+                onDataChanged={onBranchDataChanged ?? (() => {})}
+              />
+            </Box>
+          </Popover.Dropdown>
+        </Popover>
       </Group>
 
       <Group gap={20}>

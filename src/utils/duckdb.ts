@@ -469,3 +469,83 @@ export const createTableFromJSON = createServerFn()
       throw error
     }
   })
+
+// Create a branch by copying a DuckDB table
+export const createBranchTable = createServerFn()
+  .inputValidator(
+    (input: { sourceTable: string; branchTable: string }) => input,
+  )
+  .handler(async ({ data }) => {
+    const { sourceTable, branchTable } = data
+    const db = await getDuckDB()
+    const connection = await db.connect()
+
+    try {
+      await connection.run(`DROP TABLE IF EXISTS ${branchTable}`)
+      await connection.run(
+        `CREATE TABLE ${branchTable} AS SELECT * FROM ${sourceTable}`,
+      )
+
+      const result = await connection.run(
+        `SELECT COUNT(*) as cnt FROM ${branchTable}`,
+      )
+      const rows = await result.getRows()
+      const rowCount =
+        rows.length > 0 && Array.isArray(rows[0]) ? Number(rows[0][0]) : 0
+
+      connection.closeSync()
+      return { success: true, rowCount }
+    } catch (error) {
+      connection.closeSync()
+      throw error
+    }
+  })
+
+// Merge a branch table back into the source table (replaces source data)
+export const mergeBranchTable = createServerFn()
+  .inputValidator(
+    (input: { sourceTable: string; branchTable: string }) => input,
+  )
+  .handler(async ({ data }) => {
+    const { sourceTable, branchTable } = data
+    const db = await getDuckDB()
+    const connection = await db.connect()
+
+    try {
+      await connection.run(`DROP TABLE IF EXISTS ${sourceTable}`)
+      await connection.run(
+        `CREATE TABLE ${sourceTable} AS SELECT * FROM ${branchTable}`,
+      )
+
+      const result = await connection.run(
+        `SELECT COUNT(*) as cnt FROM ${sourceTable}`,
+      )
+      const rows = await result.getRows()
+      const rowCount =
+        rows.length > 0 && Array.isArray(rows[0]) ? Number(rows[0][0]) : 0
+
+      connection.closeSync()
+      return { success: true, rowCount }
+    } catch (error) {
+      connection.closeSync()
+      throw error
+    }
+  })
+
+// Delete a branch table
+export const deleteBranchTable = createServerFn()
+  .inputValidator((input: { branchTable: string }) => input)
+  .handler(async ({ data }) => {
+    const { branchTable } = data
+    const db = await getDuckDB()
+    const connection = await db.connect()
+
+    try {
+      await connection.run(`DROP TABLE IF EXISTS ${branchTable}`)
+      connection.closeSync()
+      return { success: true }
+    } catch (error) {
+      connection.closeSync()
+      throw error
+    }
+  })

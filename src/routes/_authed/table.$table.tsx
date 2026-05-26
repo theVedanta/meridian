@@ -55,6 +55,7 @@ function RouteComponent() {
   const tableQuery = useSuspenseQuery(tableQueryOptions(table))
   const data = tableQuery.data
 
+  const activeTable = currentBranch ?? table
   const [query, setQuery] = useState(`SELECT * FROM ${table}`)
   const [isExecuting, setIsExecuting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -91,6 +92,9 @@ function RouteComponent() {
 
   // Charts state
   const [charts, setCharts] = useState<ChartItem[]>([])
+
+  // Branch state
+  const [currentBranch, setCurrentBranch] = useState<string | null>(null)
 
   // Panel toggle state
   const [activePanel, setActivePanel] = useState<
@@ -854,6 +858,16 @@ function RouteComponent() {
               columns={columns}
               columnVisibility={columnVisibility}
               onVisibilityChange={setColumnVisibility}
+              currentBranch={currentBranch}
+              onSwitchBranch={(branchTable) => {
+                setCurrentBranch(branchTable)
+                const target = branchTable ?? table
+                setQuery(`SELECT * FROM ${target}`)
+                queryClient.invalidateQueries({ queryKey: ['tables', table] })
+              }}
+              onBranchDataChanged={() => {
+                queryClient.invalidateQueries({ queryKey: ['tables', table] })
+              }}
             />
             <div style={{ padding: '5px' }}></div>
 
