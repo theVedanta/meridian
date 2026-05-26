@@ -1,8 +1,9 @@
-import { Box, SegmentedControl, Group, Text, Badge } from '@mantine/core'
+import { Box, SegmentedControl, Group, Text, Badge, Divider } from '@mantine/core'
 import { IconBrain, IconSparkles, IconHistory } from '@tabler/icons-react'
 import { AgentEditor } from './AgentEditor'
 import { InsightsPanel, type Insight } from './InsightsPanel'
 import { QueryTimeline } from './QueryTimeline'
+import { ScheduledQueries } from './ScheduledQueries'
 
 interface TableSidebarProps {
   activePanel: 'agent' | 'insights' | 'history'
@@ -209,22 +210,22 @@ export function TableSidebar({
         ) : (
           <Box
             style={{
-              // backgroundColor: 'rgba(255, 255, 255, 0.9)',
-              // backdropFilter: 'blur(10px)',
-              // WebkitBackdropFilter: 'blur(10px)',
-              // borderRadius: 'var(--mantine-radius-md)',
-              // border: '1px solid rgba(0, 0, 0, 0.1)',
-              // boxShadow: '0 2px 8px rgba(0, 0, 0, 0.05)',
               height: '100%',
               overflow: 'hidden',
               display: 'flex',
               flexDirection: 'column',
             }}
           >
-            <QueryTimeline
-              tableName={tableName}
-              onRollbackComplete={onRollbackComplete}
-            />
+            <Box style={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
+              <QueryTimeline
+                tableName={tableName}
+                onRollbackComplete={onRollbackComplete}
+              />
+              <Divider my="sm" />
+              <Box px="sm" pb="sm">
+                <ScheduledQueries tableName={tableName} />
+              </Box>
+            </Box>
           </Box>
         )}
       </Box>

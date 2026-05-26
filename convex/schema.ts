@@ -100,6 +100,25 @@ export default defineSchema({
     ),
     createdAt: v.number(),
   }).index('by_thread', ['threadId']),
+  scheduledQueries: defineTable({
+    name: v.string(),
+    query: v.string(),
+    tableName: v.string(),
+    userId: v.string(),
+    userName: v.optional(v.string()),
+    intervalMs: v.number(),
+    enabled: v.boolean(),
+    lastRunAt: v.optional(v.number()),
+    lastRunSuccess: v.optional(v.boolean()),
+    lastRunError: v.optional(v.string()),
+    lastRunRowCount: v.optional(v.number()),
+    nextScheduledId: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_userId', ['userId'])
+    .index('by_tableName', ['tableName'])
+    .index('by_enabled', ['enabled']),
   branches: defineTable({
     name: v.string(),
     sourceTable: v.string(),
