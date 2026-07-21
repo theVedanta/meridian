@@ -87,3 +87,4 @@ vs ChatGPT: Persistent analysis workflows + real-time team collaboration + trans
 vs Traditional BI Tools: Natural language queries + AI reasoning + zero setup
 
 Shipped Nov 17, 2025.
+Codex can now edit this.
