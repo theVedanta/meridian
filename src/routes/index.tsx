@@ -224,26 +224,50 @@ function RouteComponent() {
         py={{ base: rem(40), md: rem(60) }}
       >
         <Container size="xl">
-          <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="xl">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                viewport={{ once: true }}
+          <Stack align="center" gap="lg">
+            <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="xl" w="100%">
+              {stats.map((stat, index) => (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  viewport={{ once: true }}
+                >
+                  <Stack align="center" gap="xs">
+                    <Text fz={{ base: rem(28), md: rem(36) }} fw={700} c="blue">
+                      {stat.value}
+                    </Text>
+                    <Text size="sm" c="dimmed" ta="center">
+                      {stat.label}
+                    </Text>
+                  </Stack>
+                </motion.div>
+              ))}
+            </SimpleGrid>
+            <Group gap="sm">
+              <Button
+                size="sm"
+                radius="xl"
+                component={Link}
+                to="/dashboard"
+                onClick={() =>
+                  void signIn('github', { redirectTo: '/dashboard' })
+                }
               >
-                <Stack align="center" gap="xs">
-                  <Text fz={{ base: rem(28), md: rem(36) }} fw={700} c="blue">
-                    {stat.value}
-                  </Text>
-                  <Text size="sm" c="dimmed" ta="center">
-                    {stat.label}
-                  </Text>
-                </Stack>
-              </motion.div>
-            ))}
-          </SimpleGrid>
+                See Your Data Live
+              </Button>
+              <Button
+                size="sm"
+                radius="xl"
+                variant="outline"
+                component={Link}
+                to="/pricing"
+              >
+                View Pricing
+              </Button>
+            </Group>
+          </Stack>
         </Container>
       </Box>
 
@@ -318,6 +342,26 @@ function RouteComponent() {
               </motion.div>
             ))}
           </SimpleGrid>
+          <Group gap="sm" justify="center">
+            <Button
+              size="sm"
+              radius="xl"
+              component={Link}
+              to="/dashboard"
+              onClick={() => void signIn('github', { redirectTo: '/dashboard' })}
+            >
+              Try Meridian Free
+            </Button>
+            <Button
+              size="sm"
+              radius="xl"
+              variant="outline"
+              component={Link}
+              to="/features"
+            >
+              Explore All Features
+            </Button>
+          </Group>
         </Stack>
       </Container>
 
@@ -403,6 +447,26 @@ function RouteComponent() {
                 </motion.div>
               ))}
             </SimpleGrid>
+            <Group gap="sm" justify="center">
+              <Button
+                size="sm"
+                radius="xl"
+                component={Link}
+                to="/dashboard"
+                onClick={() => void signIn('github', { redirectTo: '/dashboard' })}
+              >
+                Join Happy Teams
+              </Button>
+              <Button
+                size="sm"
+                radius="xl"
+                variant="outline"
+                component={Link}
+                to="/features"
+              >
+                See Collaboration Features
+              </Button>
+            </Group>
           </Stack>
         </Container>
       </Box>
@@ -508,6 +572,26 @@ function RouteComponent() {
               </Stack>
             </motion.div>
             <PricingTable />
+            <Group gap="sm" justify="center">
+              <Button
+                size="sm"
+                radius="xl"
+                component={Link}
+                to="/dashboard"
+                onClick={() => void signIn('github', { redirectTo: '/dashboard' })}
+              >
+                Start for Free
+              </Button>
+              <Button
+                size="sm"
+                radius="xl"
+                variant="outline"
+                component={Link}
+                to="/features"
+              >
+                Compare Features
+              </Button>
+            </Group>
           </Stack>
         </Container>
       </Box>
