@@ -7,6 +7,7 @@ import {
   Divider,
   Box,
   Image,
+  Button,
 } from '@mantine/core'
 import {
   IconBrandGithub,
@@ -14,8 +15,11 @@ import {
   IconMail,
 } from '@tabler/icons-react'
 import { Link } from '@tanstack/react-router'
+import { useAuthActions } from '@convex-dev/auth/react'
 
 export function Footer() {
+  const { signIn } = useAuthActions()
+
   return (
     <Box
       component="footer"
@@ -45,6 +49,14 @@ export function Footer() {
               Collaborative platform for data science projects. Built for teams
               who want to move fast and work together seamlessly.
             </Text>
+            <Button
+              component={Link}
+              to="/dashboard"
+              onClick={() => void signIn('github', { redirectTo: '/dashboard' })}
+              mt="xs"
+            >
+              Get Started
+            </Button>
           </Stack>
 
           <Stack gap="xs" style={{ flex: '1 1 200px' }}>

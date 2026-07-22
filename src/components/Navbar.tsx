@@ -315,16 +315,28 @@ export function Navbar({ authed }: { authed?: boolean }) {
               </Button>
             </>
           ) : (
-            <Button
-              fullWidth
-              mt="md"
-              onClick={() => {
-                void signIn('github', { redirectTo: '/dashboard' })
-                setDrawerOpened(false)
-              }}
-            >
-              Get Started
-            </Button>
+            <>
+              <Button
+                fullWidth
+                mt="md"
+                onClick={() => {
+                  void signIn('github', { redirectTo: '/dashboard' })
+                  setDrawerOpened(false)
+                }}
+              >
+                Get Started
+              </Button>
+              <Button
+                variant="outline"
+                fullWidth
+                onClick={() => {
+                  void signIn('github', { redirectTo: '/dashboard' })
+                  setDrawerOpened(false)
+                }}
+              >
+                Sign In
+              </Button>
+            </>
           )}
         </Stack>
       </Drawer>
